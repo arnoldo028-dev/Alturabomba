@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Bomba Centrífuga - Múltiples Unidades</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .formula-destacada {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-family: monospace;
+            font-size: 1.3em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sección de entrada */
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .input-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #2a5298;
+        }
+
+        .punto-medicion {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .punto-1 { background: #ff6b6b; color: white; }
+        .punto-2 { background: #4ecdc4; color: white; }
+        .punto-hf { background: #ffd93d; color: #333; }
+
+        .input-group {
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 5px solid;
+            transition: transform 0.2s;
+        }
+
+        .input-group:hover { transform: translateX(5px); }
+        .input-group.succion { border-left-color: #ff6b6b; }
+        .input-group.descarga { border-left-color: #4ecdc4; }
+        .input-group.perdidas { border-left-color: #ffd93d; }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            color: #555;
+            font-weight: 500;
+            font-size: 1em;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-row input {
+            flex: 2;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .input-row select {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .input-range {
+            margin-top: 10px;
+        }
+
+        .input-range input {
+            width: 100%;
+        }
+
+        .value-display {
+            display: inline-block;
+            background: #2a5298;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .button-calculate {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: transform 0.3s;
+            margin-top: 20px;
+        }
+
+        .button-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(30, 60, 114, 0.4);
+        }
+
+        /* Sección de gráficos */
+        .graphics-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .graphics-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4ecdc4;
+        }
+
+        .bomba-canvas {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .bomba-canvas canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .result-value {
+            font-weight: bold;
+            color: #2a5298;
+        }
+
+        .total-result {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .total-result .value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .total-result select {
+            margin-top: 10px;
+            padding: 8px;
+            border-radius: 5px;
+            border: none;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .chart-container {
+            height: 200px;
+            margin-top: 20px;
+        }
+
+        .leyenda {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .leyenda-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .color-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+        }
+
+        .color-1 { background: #ff6b6b; }
+        .color-2 { background: #4ecdc4; }
+        .color-hf { background: #ffd93d; }
+
+        /* Tabla de conversiones */
+        .conversion-table {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        .conversion-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .conversion-item h4 {
+            color: #2a5298;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .conversion-item p {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚰 Calculadora de Bomba Centrífuga</h1>
+            <p>Múltiples unidades para presión - Representación gráfica completa</p>
+            <div class="formula-destacada">
+                H = (z₂ - z₁) + (P₂ - P₁)/(ρ·g) + (v₂² - v₁²)/(2g) + hf
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Panel izquierdo - Entrada de datos -->
+            <div class="input-section">
+                <h2>📊 Parámetros del sistema</h2>
+                
+                <div class="leyenda">
+                    <div class="leyenda-item">
+                        <div class="color-box color-1"></div>
+                        <span>Succión (1)</span>
+                    </div>
+                    <div class="leyenda-item">
+                        <div class="color-box color-2"></div>
+                        <span>Descarga (2)</span>
+                    </div>
+                    <div class="leyenda-item">
+                        <div class="color-box color-hf"></div>
+                        <span>Pérdidas</span>
+                    </div>
+                </div>
+                
+                <!-- Alturas -->
+                <div class="input-group succion">
+                    <label>
+                        <span class="punto-medicion punto-1">1</span>
+                        Altura de succión (z₁)
+                    </label>
+                    <div class="input-row">
+                        <input type="number" id="h_succ" value="2.0" step="0.1" min="0" max="50">
+                        <select id="h_succ_unit">
+                            <option value="m">metros (m)</option>
+                            <option value="ft">pies (ft)</option>
+                            <option value="cm">centímetros (cm)</option>
+                        </select>
+                    </div>
+                    <div class="input-range">
+                        <input type="range" id="h_succ_range" min="0" max="50" value="2.0" step="0.1">
+                    </div>
+                    <span class="value-display" id="h_succ_val">2.0 m</span>
+                </div>
+
+                <div class="input-group descarga">
+                    <label>
+                        <span class="punto-medicion punto-2">2</span>
+                        Altura de descarga (z₂)
+                    </label>
+                    <div class="input-row">
+                        <input type="number" id="h_desc" value="10.0" step="0.1" min="0" max="100">
+                        <select id="h_desc_unit">
+                            <option value="m">metros (m)</option>
+                            <option value="ft">pies (ft)</option>
+                            <option value="cm">centímetros (cm)</option>
+                        </select>
+                    </div>
+                    <div class="input-range">
+                        <input type="range" id="h_desc_range" min="0" max="100" value="10.0" step="0.1">
+                    </div>
+                    <span class="value-display" id="h_desc_val">10.0 m</span>
+                </div>
+
+                <!-- Presiones - Múltiples unidades -->
+                <div class="input-group succion">
+                    <label>
+                        <span class="punto-medicion punto-1">1</span>
+                        Presión en succión (P₁)
+                    </label>
+                    <div class="input-row">
+                        <input type="number" id="p_succ" value="0.0" step="0.1" min="-10" max="50">
+                        <select id="p_succ_unit">
+                            <option value="bar">bar</option>
+                            <option value="psi">psi</option>
+                            <option value="kpa">kPa</option>
+                            <option value="mpa">MPa</option>
+                            <option value="atm">atmósferas</option>
+                            <option value="kgfcm2">kgf/cm²</option>
+                            <option value="mca">m.c.a.</option>
+                            <option value="mmhg">mmHg</option>
+                            <option value="inhg">inHg</option>
+                            <option value="pa">Pascal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group descarga">
+                    <label>
+                        <span class="punto-medicion punto-2">2</span>
+                        Presión en descarga (P₂)
+                    </label>
+                    <div class="input-row">
+                        <input type="number" id="p_desc" value="0.0" step="0.1" min="-10" max="50">
+                        <select id="p_desc_unit">
+                            <option value="bar">bar</option>
+                            <option value="psi">psi</option>
+                            <option value="kpa">kPa</option>
+                            <option value="mpa">MPa</option>
+                            <option value="atm">atmósferas</option>
+                            <option value="kgfcm2">kgf/cm²</option>
+                            <option value="mca">m.c.a.</option>
+                            <option value="mmhg">mmHg</option>
+                            <option value="inhg">inHg</option>
+                            <option value="pa">Pascal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Velocidades -->
+                <div class="input-group succion">
+                    <label>
+                        <span class="punto-medicion punto-1">1</span>
+                        Velocidad en succión (v₁)
+                    </label>
+                    <div class="input-row">
+                        <input type="number" id="v_succ" value="1.5" step="0.1" min="0" max="20">
+                        <select id="v_succ_unit">
+                            <option value="mps">m/s</option>
+                            <option value="fps">ft/s</option>
+                            <option value="kmh">km/h</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group descarga">
+                    <label>
+                        <span class="punto-medicion punto-2">2</span>
+                        Velocidad en descarga (v₂)
+                    </label>
+                    <div class="input-row">
+                        <input type="number" id="v_desc" value="2.5" step="0.1" min="0" max="20">
+                        <select id="v_desc_unit">
+                            <option value="mps">m/s</option>
+                            <option value="fps">ft/s</option>
+                            <option value="kmh">km/h</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Pérdidas -->
+                <div class="input-group perdidas">
+                    <label>
+                        <span class="punto-medicion punto-hf">hf</span>
+                        Pérdidas totales
+                    </label>
+                    <div class="input-row">
+                        <input type="number" id="perdidas" value="3.0" step="0.1" min="0" max="50">
+                        <select id="perdidas_unit">
+                            <option value="m">metros (m)</option>
+                            <option value="ft">pies (ft)</option>
+                            <option value="cm">centímetros (cm)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Densidad -->
+                <div class="input-group">
+                    <label>📊 Densidad del fluido (ρ)</label>
+                    <div class="input-row">
+                        <input type="number" id="rho" value="1000" step="10" min="1" max="2000">
+                        <select id="rho_unit">
+                            <option value="kgm3">kg/m³</option>
+                            <option value="gcm3">g/cm³</option>
+                            <option value="lbft3">lb/ft³</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="button-calculate" onclick="calcular()">
+                    🔄 Calcular y Actualizar
+                </button>
+
+                <!-- Tabla de conversiones de presión -->
+                <div class="conversion-table">
+                    <div class="conversion-item">
+                        <h4>1 bar =</h4>
+                        <p>14.5 psi<br>100 kPa<br>10.2 m.c.a.</p>
+                    </div>
+                    <div class="conversion-item">
+                        <h4>1 psi =</h4>
+                        <p>0.069 bar<br>6.89 kPa<br>0.703 m.c.a.</p>
+                    </div>
+                    <div class="conversion-item">
+                        <h4>1 atm =</h4>
+                        <p>1.013 bar<br>14.7 psi<br>10.33 m.c.a.</p>
+                    </div>
+                    <div class="conversion-item">
+                        <h4>1 m.c.a. =</h4>
+                        <p>0.098 bar<br>1.42 psi<br>9.81 kPa</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel derecho - Gráficos y resultados -->
+            <div class="graphics-section">
+                <h2>🎨 Sistema de Bombeo</h2>
+                
+                <!-- Canvas para la bomba -->
+                <div class="bomba-canvas">
+                    <canvas id="bombaCanvas" width="600" height="400"></canvas>
+                </div>
+
+                <!-- Resultados -->
+                <div class="result-card">
+                    <div class="result-item">
+                        <span>Altura geométrica (z₂ - z₁):</span>
+                        <span class="result-value" id="h_geo">0.00 m</span>
+                    </div>
+                    <div class="result-item">
+                        <span>Altura de presión (P₂-P₁)/(ρg):</span>
+                        <span class="result-value" id="h_pres">0.00 m</span>
+                    </div>
+                    <div class="result-item">
+                        <span>Altura de velocidad (v₂²-v₁²)/(2g):</span>
+                        <span class="result-value" id="h_vel">0.00 m</span>
+                    </div>
+                    <div class="result-item">
+                        <span>Pérdidas de carga (hf):</span>
+                        <span class="result-value" id="h_perdidas">0.00 m</span>
+                    </div>
+                </div>
+
+                <!-- Resultado total -->
+                <div class="total-result">
+                    <div>ALTURA TOTAL DE LA BOMBA (H)</div>
+                    <div class="value" id="h_total">0.00</div>
+                    <select id="result_unit" onchange="convertirResultado()">
+                        <option value="m">metros (m)</option>
+                        <option value="ft">pies (ft)</option>
+                        <option value="mca">m.c.a.</option>
+                        <option value="psi">psi</option>
+                        <option value="bar">bar</option>
+                        <option value="kpa">kPa</option>
+                    </select>
+                </div>
+
+                <!-- Gráfico de barras -->
+                <div class="chart-container">
+                    <canvas id="graficoBarras"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Factores de conversión a Pascal (unidad base SI)
+        const factoresPresion = {
+            bar: 100000,
+            psi: 6894.76,
+            kpa: 1000,
+            mpa: 1000000,
+            atm: 101325,
+            kgfcm2: 98066.5,
+            mca: 9806.65,
+            mmhg: 133.322,
+            inhg: 3386.39,
+            pa: 1
+        };
+
+        // Otros factores de conversión
+        const conversiones = {
+            longitud: {
+                m: 1,
+                ft: 0.3048,
+                cm: 0.01
+            },
+            velocidad: {
+                mps: 1,
+                fps: 0.3048,
+                kmh: 0.277778
+            },
+            densidad: {
+                kgm3: 1,
+                gcm3: 1000,
+                lbft3: 16.0185
+            }
+        };
+
+        let resultadoActualEnMetros = 0;
+        let chart = null;
+
+        // Sincronizar sliders
+        const inputs = {
+            h_succ: document.getElementById('h_succ'),
+            h_succ_range: document.getElementById('h_succ_range'),
+            h_desc: document.getElementById('h_desc'),
+            h_desc_range: document.getElementById('h_desc_range')
+        };
+
+        inputs.h_succ.addEventListener('input', function() {
+            inputs.h_succ_range.value = this.value;
+            actualizarDisplay('h_succ');
+            calcular();
+        });
+
+        inputs.h_succ_range.addEventListener('input', function() {
+            inputs.h_succ.value = this.value;
+            actualizarDisplay('h_succ');
+            calcular();
+        });
+
+        inputs.h_desc.addEventListener('input', function() {
+            inputs.h_desc_range.value = this.value;
+            actualizarDisplay('h_desc');
+            calcular();
+        });
+
+        inputs.h_desc_range.addEventListener('input', function() {
+            inputs.h_desc.value = this.value;
+            actualizarDisplay('h_desc');
+            calcular();
+        });
+
+        // Event listeners para todos los inputs
+        document.querySelectorAll('input[type="number"], select').forEach(element => {
+            element.addEventListener('input', function() {
+                if (this.id.includes('succ') || this.id.includes('desc')) {
+                    actualizarDisplay(this.id.replace('_unit', '').replace('_range', ''));
+                }
+                calcular();
+            });
+        });
+
+        function actualizarDisplay(id) {
+            const input = document.getElementById(id);
+            const unit = document.getElementById(id + '_unit');
+            if (input && unit) {
+                const valor = parseFloat(input.value) || 0;
+                const unidad = unit.options[unit.selectedIndex].text;
+                document.getElementById(id + '_val').textContent = valor.toFixed(2) + ' ' + unidad;
+            }
+        }
+
+        function convertirA(valor, unidad, tipo) {
+            if (tipo === 'presion') {
+                return valor * factoresPresion[unidad];
+            }
+            return valor * conversiones[tipo][unidad];
+        }
+
+        function dibujarBomba(z1, z2, P1_bar, P2_bar, v1, v2, hf, H) {
+            const canvas = document.getElementById('bombaCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Configuración de escala
+            const escala = 15;
+            const baseY = 300;
+            const xIzq = 100;
+            const xDer = 450;
+
+            // Posiciones
+            const y1 = baseY - z1 * escala;
+            const y2 = baseY - z2 * escala;
+
+            // Línea base
+            ctx.beginPath();
+            ctx.strokeStyle = '#ddd';
+            ctx.setLineDash([5, 5]);
+            ctx.moveTo(50, baseY);
+            ctx.lineTo(550, baseY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Tanque de succión
+            ctx.fillStyle = 'rgba(255, 107, 107, 0.1)';
+            ctx.strokeStyle = '#ff6b6b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(50, baseY);
+            ctx.lineTo(50, y1 - 30);
+            ctx.lineTo(120, y1 - 30);
+            ctx.lineTo(120, baseY);
+            ctx.stroke();
+            ctx.fill();
+
+            // Tanque de descarga
+            ctx.fillStyle = 'rgba(78, 205, 196, 0.1)';
+            ctx.strokeStyle = '#4ecdc4';
+            ctx.beginPath();
+            ctx.moveTo(480, baseY);
+            ctx.lineTo(480, y2 - 30);
+            ctx.lineTo(550, y2 - 30);
+            ctx.lineTo(550, baseY);
+            ctx.stroke();
+            ctx.fill();
+
+            // Tuberías
+            ctx.beginPath();
+            ctx.strokeStyle = '#666';
+            ctx.lineWidth = 3;
+            ctx.moveTo(120, baseY);
+            ctx.lineTo(200, baseY);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(280, baseY);
+            ctx.lineTo(480, baseY);
+            ctx.stroke();
+
+            // Bomba
+            ctx.fillStyle = '#2a5298';
+            ctx.shadowColor = 'rgba(0,0,0,0.3)';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.arc(240, baseY, 40, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('BOMBA', 210, baseY - 15);
+            ctx.font = '12px Arial';
+            ctx.fillText('H = ' + H.toFixed(2) + ' m', 200, baseY + 15);
+
+            // Indicadores de altura
+            ctx.strokeStyle = '#ff6b6b';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(130, baseY);
+            ctx.lineTo(130, y1);
+            ctx.stroke();
+            ctx.fillStyle = '#ff6b6b';
+            ctx.font = 'bold 12px Arial';
+            ctx.fillText('z₁ = ' + z1.toFixed(2) + ' m', 135, (baseY + y1) / 2);
+
+            ctx.strokeStyle = '#4ecdc4';
+            ctx.beginPath();
+            ctx.moveTo(470, baseY);
+            ctx.lineTo(470, y2);
+            ctx.stroke();
+            ctx.fillStyle = '#4ecdc4';
+            ctx.fillText('z₂ = ' + z2.toFixed(2) + ' m', 475, (baseY + y2) / 2);
+            ctx.setLineDash([]);
+
+            // Etiquetas de presión (en bar)
+            ctx.fillStyle = '#ff6b6b';
+            ctx.font = '11px Arial';
+            ctx.fillText('P₁ = ' + P1_bar.toFixed(2) + ' bar', 130, baseY - 45);
+            ctx.fillStyle = '#4ecdc4';
+            ctx.fillText('P₂ = ' + P2_bar.toFixed(2) + ' bar', 380, baseY - 45);
+
+            // Velocidades
+            ctx.fillStyle = '#ff6b6b';
+            ctx.fillText('v₁ = ' + v1.toFixed(2) + ' m/s', 130, baseY - 60);
+            ctx.fillStyle = '#4ecdc4';
+            ctx.fillText('v₂ = ' + v2.toFixed(2) + ' m/s', 380, baseY - 60);
+
+            // Pérdidas
+            ctx.fillStyle = '#ffd93d';
+            ctx.fillText('hf = ' + hf.toFixed(2) + ' m', 240, baseY + 60);
+
+            // Línea de energía
+            ctx.strokeStyle = '#2a5298';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([10, 5]);
+            ctx.beginPath();
+            ctx.moveTo(50, baseY - H * escala);
+            ctx.lineTo(550, baseY - H * escala);
+            ctx.stroke();
+            ctx.fillStyle = '#2a5298';
+            ctx.fillText('Línea de energía', 400, baseY - H * escala - 10);
+        }
+
+        function calcular() {
+            // Obtener valores con sus unidades
+            const h_succ_val = parseFloat(document.getElementById('h_succ').value) || 0;
+            const h_succ_unit = document.getElementById('h_succ_unit').value;
+            const h_desc_val = parseFloat(document.getElementById('h_desc').value) || 0;
+            const h_desc_unit = document.getElementById('h_desc_unit').value;
+            
+            const p_succ_val = parseFloat(document.getElementById('p_succ').value) || 0;
+            const p_succ_unit = document.getElementById('p_succ_unit').value;
+            const p_desc_val = parseFloat(document.getElementById('p_desc').value) || 0;
+            const p_desc_unit = document.getElementById('p_desc_unit').value;
+            
+            const v_succ_val = parseFloat(document.getElementById('v_succ').value) || 0;
+            const v_succ_unit = document.getElementById('v_succ_unit').value;
+            const v_desc_val = parseFloat(document.getElementById('v_desc').value) || 0;
+            const v_desc_unit = document.getElementById('v_desc_unit').value;
+            
+            const perdidas_val = parseFloat(document.getElementById('perdidas').value) || 0;
+            const perdidas_unit = document.getElementById('perdidas_unit').value;
+            
+            const rho_val = parseFloat(document.getElementById('rho').value) || 1000;
+            const rho_unit = document.getElementById('rho_unit').value;
+            
+            const g = 9.81;
+
+            // Convertir a unidades base
+            const h_succ_m = convertirA(h_succ_val, h_succ_unit, 'longitud');
+            const h_desc_m = convertirA(h_desc_val, h_desc_unit, 'longitud');
+            
+            // Convertir presiones a Pascal
+            const p_succ_pa = convertirA(p_succ_val, p_succ_unit, 'presion');
+            const p_desc_pa = convertirA(p_desc_val, p_desc_unit, 'presion');
+            
+            // Convertir presiones a bar para mostrar
+            const p_succ_bar = p_succ_pa / 100000;
+            const p_desc_bar = p_desc_pa / 100000;
+            
+            const v_succ_mps = convertirA(v_succ_val, v_succ_unit, 'velocidad');
+            const v_desc_mps = convertirA(v_desc_val, v_desc_unit, 'velocidad');
+            const perdidas_m = convertirA(perdidas_val, perdidas_unit, 'longitud');
+            const rho_kgm3 = convertirA(rho_val, rho_unit, 'densidad');
+
+            // Cálculos
+            const h_geo = h_desc_m - h_succ_m;
+            const h_pres = (p_desc_pa - p_succ_pa) / (rho_kgm3 * g);
+            const h_vel = (Math.pow(v_desc_mps, 2) - Math.pow(v_succ_mps, 2)) / (2 * g);
+            const h_total = h_geo + h_pres + h_vel + perdidas_m;
+
+            resultadoActualEnMetros = h_total;
+
+            // Actualizar resultados
+            document.getElementById('h_geo').textContent = h_geo.toFixed(2) + ' m';
+            document.getElementById('h_pres').textContent = h_pres.toFixed(2) + ' m';
+            document.getElementById('h_vel').textContent = h_vel.toFixed(2) + ' m';
+            document.getElementById('h_perdidas').textContent = perdidas_m.toFixed(2) + ' m';
+            
+            convertirResultado();
+
+            // Dibujar bomba (pasando presiones en bar)
+            dibujarBomba(h_succ_m, h_desc_m, p_succ_bar, p_desc_bar, v_succ_mps, v_desc_mps, perdidas_m, h_total);
+
+            // Actualizar gráfico
+            actualizarGrafico(h_geo, h_pres, h_vel, perdidas_m);
+        }
+
+        function convertirResultado() {
+            const unidad = document.getElementById('result_unit').value;
+            let valorConvertido = resultadoActualEnMetros;
+
+            switch(unidad) {
+                case 'm': break;
+                case 'ft': valorConvertido = resultadoActualEnMetros / 0.3048; break;
+                case 'mca': valorConvertido = resultadoActualEnMetros; break;
+                case 'psi': valorConvertido = resultadoActualEnMetros * 9.81 * 1000 / 6894.76; break;
+                case 'bar': valorConvertido = resultadoActualEnMetros * 9.81 * 1000 / 100000; break;
+                case 'kpa': valorConvertido = resultadoActualEnMetros * 9.81; break;
+            }
+
+            document.getElementById('h_total').textContent = valorConvertido.toFixed(2);
+        }
+
+        function actualizarGrafico(h_geo, h_pres, h_vel, perdidas) {
+            const ctx = document.getElementById('graficoBarras').getContext('2d');
+            
+            if (chart) chart.destroy();
+
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Geométrica', 'Presión', 'Velocidad', 'Pérdidas'],
+                    datasets: [{
+                        data: [h_geo, h_pres, h_vel, perdidas],
+                        backgroundColor: ['#ff6b6b', '#4ecdc4', '#ff9f40', '#ffd93d'],
+                        borderColor: ['#ff5252', '#3dbdb4', '#ff8c1a', '#ffd000'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: 'Componentes de altura' }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            title: { display: true, text: 'Altura (m)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Inicializar
+        calcular();
+    </script>
+</body>
+</html>
