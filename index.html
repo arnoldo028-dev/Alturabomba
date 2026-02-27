@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de Bomba Centrífuga - Múltiples Unidades</title>
+    <title>Calculadora de Bomba Centrífuga - Caudal y Diámetro</title>
     <style>
         * {
             box-sizing: border-box;
@@ -19,7 +19,7 @@
         }
 
         .container {
-            max-width: 1600px;
+            max-width: 1800px;
             margin: 0 auto;
             background: white;
             border-radius: 20px;
@@ -50,12 +50,12 @@
 
         .main-content {
             display: grid;
-            grid-template-columns: 1fr 1.2fr;
+            grid-template-columns: 1.2fr 1fr;
             gap: 20px;
             padding: 30px;
         }
 
-        @media (max-width: 1200px) {
+        @media (max-width: 1400px) {
             .main-content {
                 grid-template-columns: 1fr;
             }
@@ -118,6 +118,7 @@
             display: flex;
             gap: 10px;
             align-items: center;
+            margin-bottom: 10px;
         }
 
         .input-row input {
@@ -135,6 +136,37 @@
             border-radius: 8px;
             font-size: 14px;
             background: white;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f0f2f5;
+            border-radius: 8px;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .velocidad-calculada {
+            background: #e8f4f8;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 14px;
+            border-left: 3px solid #2a5298;
+        }
+
+        .velocidad-calculada span {
+            font-weight: bold;
+            color: #2a5298;
         }
 
         .input-range {
@@ -275,30 +307,20 @@
         .color-2 { background: #4ecdc4; }
         .color-hf { background: #ffd93d; }
 
-        /* Tabla de conversiones */
-        .conversion-table {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-top: 15px;
-            font-size: 12px;
-        }
-
-        .conversion-item {
-            background: white;
+        .warning {
+            background: #fff3cd;
+            color: #856404;
             padding: 10px;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .conversion-item h4 {
-            color: #2a5298;
+            border-radius: 5px;
+            margin-top: 10px;
             font-size: 12px;
-            margin-bottom: 5px;
+            border-left: 3px solid #ffc107;
         }
 
-        .conversion-item p {
+        .info-text {
+            font-size: 12px;
             color: #666;
+            margin-top: 5px;
         }
     </style>
 </head>
@@ -306,7 +328,7 @@
     <div class="container">
         <div class="header">
             <h1>🚰 Calculadora de Bomba Centrífuga</h1>
-            <p>Múltiples unidades para presión - Representación gráfica completa</p>
+            <p>Caudal, diámetro y presión de succión negativa</p>
             <div class="formula-destacada">
                 H = (z₂ - z₁) + (P₂ - P₁)/(ρ·g) + (v₂² - v₁²)/(2g) + hf
             </div>
@@ -339,7 +361,7 @@
                         Altura de succión (z₁)
                     </label>
                     <div class="input-row">
-                        <input type="number" id="h_succ" value="2.0" step="0.1" min="0" max="50">
+                        <input type="number" id="h_succ" value="2.0" step="0.1" min="-10" max="50">
                         <select id="h_succ_unit">
                             <option value="m">metros (m)</option>
                             <option value="ft">pies (ft)</option>
@@ -347,7 +369,7 @@
                         </select>
                     </div>
                     <div class="input-range">
-                        <input type="range" id="h_succ_range" min="0" max="50" value="2.0" step="0.1">
+                        <input type="range" id="h_succ_range" min="-10" max="50" value="2.0" step="0.1">
                     </div>
                     <span class="value-display" id="h_succ_val">2.0 m</span>
                 </div>
@@ -371,11 +393,11 @@
                     <span class="value-display" id="h_desc_val">10.0 m</span>
                 </div>
 
-                <!-- Presiones - Múltiples unidades -->
+                <!-- Presiones - permitiendo negativas -->
                 <div class="input-group succion">
                     <label>
                         <span class="punto-medicion punto-1">1</span>
-                        Presión en succión (P₁)
+                        Presión en succión (P₁) - Puede ser negativa
                     </label>
                     <div class="input-row">
                         <input type="number" id="p_succ" value="0.0" step="0.1" min="-10" max="50">
@@ -392,6 +414,9 @@
                             <option value="pa">Pascal</option>
                         </select>
                     </div>
+                    <div class="warning">
+                        ⚠️ Presión negativa indica vacío o succión elevada
+                    </div>
                 </div>
 
                 <div class="input-group descarga">
@@ -400,7 +425,7 @@
                         Presión en descarga (P₂)
                     </label>
                     <div class="input-row">
-                        <input type="number" id="p_desc" value="0.0" step="0.1" min="-10" max="50">
+                        <input type="number" id="p_desc" value="0.0" step="0.1" min="0" max="50">
                         <select id="p_desc_unit">
                             <option value="bar">bar</option>
                             <option value="psi">psi</option>
@@ -416,34 +441,109 @@
                     </div>
                 </div>
 
-                <!-- Velocidades -->
+                <!-- Succión: Velocidad o Caudal+Diámetro -->
                 <div class="input-group succion">
                     <label>
                         <span class="punto-medicion punto-1">1</span>
                         Velocidad en succión (v₁)
                     </label>
-                    <div class="input-row">
-                        <input type="number" id="v_succ" value="1.5" step="0.1" min="0" max="20">
-                        <select id="v_succ_unit">
-                            <option value="mps">m/s</option>
-                            <option value="fps">ft/s</option>
-                            <option value="kmh">km/h</option>
-                        </select>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="v1_tipo" value="directa" checked onchange="toggleV1Input()">
+                            Ingresar velocidad directa
+                        </label>
+                        <label>
+                            <input type="radio" name="v1_tipo" value="caudal" onchange="toggleV1Input()">
+                            Calcular desde caudal
+                        </label>
+                    </div>
+                    
+                    <div id="v1_directo">
+                        <div class="input-row">
+                            <input type="number" id="v_succ" value="1.5" step="0.1" min="0" max="20">
+                            <select id="v_succ_unit">
+                                <option value="mps">m/s</option>
+                                <option value="fps">ft/s</option>
+                                <option value="kmh">km/h</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="v1_caudal" style="display: none;">
+                        <div class="input-row">
+                            <input type="number" id="q_succ" value="100" step="1" min="0" max="10000">
+                            <select id="q_succ_unit">
+                                <option value="m3h">m³/h</option>
+                                <option value="lps">L/s</option>
+                                <option value="gpm">GPM</option>
+                                <option value="m3s">m³/s</option>
+                            </select>
+                        </div>
+                        <div class="input-row">
+                            <input type="number" id="d_succ" value="150" step="1" min="1" max="1000">
+                            <select id="d_succ_unit">
+                                <option value="mm">mm</option>
+                                <option value="cm">cm</option>
+                                <option value="pulg">pulgadas</option>
+                                <option value="m">m</option>
+                            </select>
+                        </div>
+                        <div class="velocidad-calculada" id="v1_calculada">
+                            Velocidad calculada: <span id="v1_valor">0.00</span> m/s
+                        </div>
                     </div>
                 </div>
 
+                <!-- Descarga: Velocidad o Caudal+Diámetro -->
                 <div class="input-group descarga">
                     <label>
                         <span class="punto-medicion punto-2">2</span>
                         Velocidad en descarga (v₂)
                     </label>
-                    <div class="input-row">
-                        <input type="number" id="v_desc" value="2.5" step="0.1" min="0" max="20">
-                        <select id="v_desc_unit">
-                            <option value="mps">m/s</option>
-                            <option value="fps">ft/s</option>
-                            <option value="kmh">km/h</option>
-                        </select>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="v2_tipo" value="directa" checked onchange="toggleV2Input()">
+                            Ingresar velocidad directa
+                        </label>
+                        <label>
+                            <input type="radio" name="v2_tipo" value="caudal" onchange="toggleV2Input()">
+                            Calcular desde caudal
+                        </label>
+                    </div>
+                    
+                    <div id="v2_directo">
+                        <div class="input-row">
+                            <input type="number" id="v_desc" value="2.5" step="0.1" min="0" max="20">
+                            <select id="v_desc_unit">
+                                <option value="mps">m/s</option>
+                                <option value="fps">ft/s</option>
+                                <option value="kmh">km/h</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="v2_caudal" style="display: none;">
+                        <div class="input-row">
+                            <input type="number" id="q_desc" value="100" step="1" min="0" max="10000">
+                            <select id="q_desc_unit">
+                                <option value="m3h">m³/h</option>
+                                <option value="lps">L/s</option>
+                                <option value="gpm">GPM</option>
+                                <option value="m3s">m³/s</option>
+                            </select>
+                        </div>
+                        <div class="input-row">
+                            <input type="number" id="d_desc" value="100" step="1" min="1" max="1000">
+                            <select id="d_desc_unit">
+                                <option value="mm">mm</option>
+                                <option value="cm">cm</option>
+                                <option value="pulg">pulgadas</option>
+                                <option value="m">m</option>
+                            </select>
+                        </div>
+                        <div class="velocidad-calculada" id="v2_calculada">
+                            Velocidad calculada: <span id="v2_valor">0.00</span> m/s
+                        </div>
                     </div>
                 </div>
 
@@ -479,26 +579,6 @@
                 <button class="button-calculate" onclick="calcular()">
                     🔄 Calcular y Actualizar
                 </button>
-
-                <!-- Tabla de conversiones de presión -->
-                <div class="conversion-table">
-                    <div class="conversion-item">
-                        <h4>1 bar =</h4>
-                        <p>14.5 psi<br>100 kPa<br>10.2 m.c.a.</p>
-                    </div>
-                    <div class="conversion-item">
-                        <h4>1 psi =</h4>
-                        <p>0.069 bar<br>6.89 kPa<br>0.703 m.c.a.</p>
-                    </div>
-                    <div class="conversion-item">
-                        <h4>1 atm =</h4>
-                        <p>1.013 bar<br>14.7 psi<br>10.33 m.c.a.</p>
-                    </div>
-                    <div class="conversion-item">
-                        <h4>1 m.c.a. =</h4>
-                        <p>0.098 bar<br>1.42 psi<br>9.81 kPa</p>
-                    </div>
-                </div>
             </div>
 
             <!-- Panel derecho - Gráficos y resultados -->
@@ -554,7 +634,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        // Factores de conversión a Pascal (unidad base SI)
+        // Factores de conversión
         const factoresPresion = {
             bar: 100000,
             psi: 6894.76,
@@ -568,17 +648,24 @@
             pa: 1
         };
 
-        // Otros factores de conversión
         const conversiones = {
             longitud: {
                 m: 1,
                 ft: 0.3048,
-                cm: 0.01
+                cm: 0.01,
+                mm: 0.001,
+                pulg: 0.0254
             },
             velocidad: {
                 mps: 1,
                 fps: 0.3048,
                 kmh: 0.277778
+            },
+            caudal: {
+                m3s: 1,
+                m3h: 1/3600,
+                lps: 0.001,
+                gpm: 0.00006309
             },
             densidad: {
                 kgm3: 1,
@@ -589,6 +676,94 @@
 
         let resultadoActualEnMetros = 0;
         let chart = null;
+
+        // Función para toggle de inputs de velocidad
+        function toggleV1Input() {
+            const directo = document.getElementById('v1_directo');
+            const caudal = document.getElementById('v1_caudal');
+            const radioDirecto = document.querySelector('input[name="v1_tipo"][value="directa"]');
+            
+            if (radioDirecto.checked) {
+                directo.style.display = 'block';
+                caudal.style.display = 'none';
+            } else {
+                directo.style.display = 'none';
+                caudal.style.display = 'block';
+                calcularVelocidadDesdeCaudal(1);
+            }
+        }
+
+        function toggleV2Input() {
+            const directo = document.getElementById('v2_directo');
+            const caudal = document.getElementById('v2_caudal');
+            const radioDirecto = document.querySelector('input[name="v2_tipo"][value="directa"]');
+            
+            if (radioDirecto.checked) {
+                directo.style.display = 'block';
+                caudal.style.display = 'none';
+            } else {
+                directo.style.display = 'none';
+                caudal.style.display = 'block';
+                calcularVelocidadDesdeCaudal(2);
+            }
+        }
+
+        // Calcular velocidad desde caudal y diámetro
+        function calcularVelocidadDesdeCaudal(punto) {
+            let q, d, q_unit, d_unit;
+            
+            if (punto === 1) {
+                q = parseFloat(document.getElementById('q_succ').value) || 0;
+                d = parseFloat(document.getElementById('d_succ').value) || 0;
+                q_unit = document.getElementById('q_succ_unit').value;
+                d_unit = document.getElementById('d_succ_unit').value;
+            } else {
+                q = parseFloat(document.getElementById('q_desc').value) || 0;
+                d = parseFloat(document.getElementById('d_desc').value) || 0;
+                q_unit = document.getElementById('q_desc_unit').value;
+                d_unit = document.getElementById('d_desc_unit').value;
+            }
+
+            // Convertir a unidades base
+            const q_m3s = q * conversiones.caudal[q_unit];
+            const d_m = d * conversiones.longitud[d_unit];
+            
+            // Calcular área y velocidad
+            const area = Math.PI * Math.pow(d_m, 2) / 4;
+            const v_mps = area > 0 ? q_m3s / area : 0;
+
+            // Mostrar resultado
+            if (punto === 1) {
+                document.getElementById('v1_valor').textContent = v_mps.toFixed(3);
+            } else {
+                document.getElementById('v2_valor').textContent = v_mps.toFixed(3);
+            }
+
+            return v_mps;
+        }
+
+        // Obtener velocidad actual (directa o calculada)
+        function getVelocidad(punto) {
+            if (punto === 1) {
+                const radioDirecto = document.querySelector('input[name="v1_tipo"][value="directa"]');
+                if (radioDirecto.checked) {
+                    const val = parseFloat(document.getElementById('v_succ').value) || 0;
+                    const unit = document.getElementById('v_succ_unit').value;
+                    return val * conversiones.velocidad[unit];
+                } else {
+                    return calcularVelocidadDesdeCaudal(1);
+                }
+            } else {
+                const radioDirecto = document.querySelector('input[name="v2_tipo"][value="directa"]');
+                if (radioDirecto.checked) {
+                    const val = parseFloat(document.getElementById('v_desc').value) || 0;
+                    const unit = document.getElementById('v_desc_unit').value;
+                    return val * conversiones.velocidad[unit];
+                } else {
+                    return calcularVelocidadDesdeCaudal(2);
+                }
+            }
+        }
 
         // Sincronizar sliders
         const inputs = {
@@ -632,6 +807,17 @@
             });
         });
 
+        // Event listeners específicos para caudal y diámetro
+        document.getElementById('q_succ').addEventListener('input', () => calcular());
+        document.getElementById('q_succ_unit').addEventListener('change', () => calcular());
+        document.getElementById('d_succ').addEventListener('input', () => calcular());
+        document.getElementById('d_succ_unit').addEventListener('change', () => calcular());
+        
+        document.getElementById('q_desc').addEventListener('input', () => calcular());
+        document.getElementById('q_desc_unit').addEventListener('change', () => calcular());
+        document.getElementById('d_desc').addEventListener('input', () => calcular());
+        document.getElementById('d_desc_unit').addEventListener('change', () => calcular());
+
         function actualizarDisplay(id) {
             const input = document.getElementById(id);
             const unit = document.getElementById(id + '_unit');
@@ -649,7 +835,7 @@
             return valor * conversiones[tipo][unidad];
         }
 
-        function dibujarBomba(z1, z2, P1_bar, P2_bar, v1, v2, hf, H) {
+        function dibujarBomba(z1, z2, P1_bar, P2_bar, v1, v2, hf, H, Q1, D1, Q2, D2) {
             const canvas = document.getElementById('bombaCanvas');
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -745,18 +931,28 @@
             ctx.fillText('z₂ = ' + z2.toFixed(2) + ' m', 475, (baseY + y2) / 2);
             ctx.setLineDash([]);
 
-            // Etiquetas de presión (en bar)
+            // Etiquetas de presión
             ctx.fillStyle = '#ff6b6b';
             ctx.font = '11px Arial';
             ctx.fillText('P₁ = ' + P1_bar.toFixed(2) + ' bar', 130, baseY - 45);
             ctx.fillStyle = '#4ecdc4';
             ctx.fillText('P₂ = ' + P2_bar.toFixed(2) + ' bar', 380, baseY - 45);
 
-            // Velocidades
+            // Velocidades y caudal/diámetro
             ctx.fillStyle = '#ff6b6b';
+            ctx.font = '10px Arial';
             ctx.fillText('v₁ = ' + v1.toFixed(2) + ' m/s', 130, baseY - 60);
+            if (Q1 > 0) {
+                ctx.fillText('Q₁ = ' + Q1.toFixed(1) + ' m³/h', 130, baseY - 75);
+                ctx.fillText('D₁ = ' + D1.toFixed(0) + ' mm', 130, baseY - 90);
+            }
+
             ctx.fillStyle = '#4ecdc4';
             ctx.fillText('v₂ = ' + v2.toFixed(2) + ' m/s', 380, baseY - 60);
+            if (Q2 > 0) {
+                ctx.fillText('Q₂ = ' + Q2.toFixed(1) + ' m³/h', 380, baseY - 75);
+                ctx.fillText('D₂ = ' + D2.toFixed(0) + ' mm', 380, baseY - 90);
+            }
 
             // Pérdidas
             ctx.fillStyle = '#ffd93d';
@@ -786,11 +982,6 @@
             const p_desc_val = parseFloat(document.getElementById('p_desc').value) || 0;
             const p_desc_unit = document.getElementById('p_desc_unit').value;
             
-            const v_succ_val = parseFloat(document.getElementById('v_succ').value) || 0;
-            const v_succ_unit = document.getElementById('v_succ_unit').value;
-            const v_desc_val = parseFloat(document.getElementById('v_desc').value) || 0;
-            const v_desc_unit = document.getElementById('v_desc_unit').value;
-            
             const perdidas_val = parseFloat(document.getElementById('perdidas').value) || 0;
             const perdidas_unit = document.getElementById('perdidas_unit').value;
             
@@ -799,22 +990,49 @@
             
             const g = 9.81;
 
+            // Obtener velocidades (directas o calculadas)
+            const v_succ_mps = getVelocidad(1);
+            const v_desc_mps = getVelocidad(2);
+
             // Convertir a unidades base
             const h_succ_m = convertirA(h_succ_val, h_succ_unit, 'longitud');
             const h_desc_m = convertirA(h_desc_val, h_desc_unit, 'longitud');
             
-            // Convertir presiones a Pascal
-            const p_succ_pa = convertirA(p_succ_val, p_succ_unit, 'presion');
-            const p_desc_pa = convertirA(p_desc_val, p_desc_unit, 'presion');
+            // Convertir presiones a Pascal (permitiendo negativas)
+            const p_succ_pa = p_succ_val * factoresPresion[p_succ_unit];
+            const p_desc_pa = p_desc_val * factoresPresion[p_desc_unit];
             
             // Convertir presiones a bar para mostrar
             const p_succ_bar = p_succ_pa / 100000;
             const p_desc_bar = p_desc_pa / 100000;
             
-            const v_succ_mps = convertirA(v_succ_val, v_succ_unit, 'velocidad');
-            const v_desc_mps = convertirA(v_desc_val, v_desc_unit, 'velocidad');
             const perdidas_m = convertirA(perdidas_val, perdidas_unit, 'longitud');
             const rho_kgm3 = convertirA(rho_val, rho_unit, 'densidad');
+
+            // Obtener caudal y diámetro para mostrar
+            let q1 = 0, d1 = 0, q2 = 0, d2 = 0;
+            
+            const radioV1 = document.querySelector('input[name="v1_tipo"][value="caudal"]');
+            if (radioV1.checked) {
+                q1 = parseFloat(document.getElementById('q_succ').value) || 0;
+                const q1_unit = document.getElementById('q_succ_unit').value;
+                q1 = q1 * (q1_unit === 'm3h' ? 1 : conversiones.caudal[q1_unit] * 3600);
+                
+                d1 = parseFloat(document.getElementById('d_succ').value) || 0;
+                const d1_unit = document.getElementById('d_succ_unit').value;
+                d1 = d1 * (d1_unit === 'mm' ? 1 : conversiones.longitud[d1_unit] * 1000);
+            }
+
+            const radioV2 = document.querySelector('input[name="v2_tipo"][value="caudal"]');
+            if (radioV2.checked) {
+                q2 = parseFloat(document.getElementById('q_desc').value) || 0;
+                const q2_unit = document.getElementById('q_desc_unit').value;
+                q2 = q2 * (q2_unit === 'm3h' ? 1 : conversiones.caudal[q2_unit] * 3600);
+                
+                d2 = parseFloat(document.getElementById('d_desc').value) || 0;
+                const d2_unit = document.getElementById('d_desc_unit').value;
+                d2 = d2 * (d2_unit === 'mm' ? 1 : conversiones.longitud[d2_unit] * 1000);
+            }
 
             // Cálculos
             const h_geo = h_desc_m - h_succ_m;
@@ -832,8 +1050,8 @@
             
             convertirResultado();
 
-            // Dibujar bomba (pasando presiones en bar)
-            dibujarBomba(h_succ_m, h_desc_m, p_succ_bar, p_desc_bar, v_succ_mps, v_desc_mps, perdidas_m, h_total);
+            // Dibujar bomba
+            dibujarBomba(h_succ_m, h_desc_m, p_succ_bar, p_desc_bar, v_succ_mps, v_desc_mps, perdidas_m, h_total, q1, d1, q2, d2);
 
             // Actualizar gráfico
             actualizarGrafico(h_geo, h_pres, h_vel, perdidas_m);
